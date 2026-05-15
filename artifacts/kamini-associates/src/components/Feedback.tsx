@@ -1,38 +1,37 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
+import { useListFeedback, useCreateFeedback } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getListFeedbackQueryKey } from "@workspace/api-client-react";
 
-interface Review {
-  id: number;
-  name: string;
-  rating: number;
-  comment: string;
-  date: string;
-}
-
-const defaultReviews: Review[] = [
+const defaultReviews = [
   {
-    id: 1,
+    id: -1,
     name: "Priya Sharma",
     rating: 5,
     comment: "Kamini completely transformed our living room. The attention to detail and the personal touch she brings to every design is extraordinary. We could not be happier.",
-    date: "March 2025"
+    createdAt: "2025-03-01T00:00:00.000Z",
   },
   {
-    id: 2,
+    id: -2,
     name: "Rahul Deshmukh",
     rating: 5,
     comment: "Our office redesign exceeded every expectation. Professional, creative, and always within our budget. Highly recommend Kamini Associates to anyone looking for premium interiors.",
-    date: "January 2025"
+    createdAt: "2025-01-01T00:00:00.000Z",
   },
   {
-    id: 3,
+    id: -3,
     name: "Anita Mehta",
     rating: 5,
     comment: "The bedroom makeover was a dream come true. Kamini understood exactly what we wanted and delivered something even more beautiful than we imagined.",
-    date: "November 2024"
-  }
+    createdAt: "2024-11-01T00:00:00.000Z",
+  },
 ];
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
 
 function StarRating({ rating, onChange }: { rating: number; onChange?: (r: number) => void }) {
   const [hover, setHover] = useState(0);
@@ -61,35 +60,32 @@ function StarRating({ rating, onChange }: { rating: number; onChange?: (r: numbe
 }
 
 export default function Feedback() {
-  const [reviews, setReviews] = useState<Review[]>(() => {
-    try {
-      const saved = localStorage.getItem("kamini-reviews");
-      return saved ? [...defaultReviews, ...JSON.parse(saved)] : defaultReviews;
-    } catch {
-      return defaultReviews;
-    }
+  const queryClient = useQueryClient();
+  const { data: dbReviews = [] } = useListFeedback();
+  const createFeedback = useCreateFeedback({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListFeedbackQueryKey() });
+      },
+    },
   });
+
+  const allReviews = [...defaultReviews, ...dbReviews];
 
   const [form, setForm] = useState({ name: "", rating: 5, comment: "" });
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.comment.trim()) return;
 
-    const newReview: Review = {
-      id: Date.now(),
-      name: form.name.trim(),
-      rating: form.rating,
-      comment: form.comment.trim(),
-      date: new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" })
-    };
-
-    const updated = [...reviews, newReview];
-    setReviews(updated);
-
-    const savedReviews = updated.filter(r => !defaultReviews.find(d => d.id === r.id));
-    localStorage.setItem("kamini-reviews", JSON.stringify(savedReviews));
+    await createFeedback.mutateAsync({
+      data: {
+        name: form.name.trim(),
+        rating: form.rating,
+        comment: form.comment.trim(),
+      },
+    });
 
     setForm({ name: "", rating: 5, comment: "" });
     setSubmitted(true);
@@ -114,13 +110,13 @@ export default function Feedback() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-20">
-          {reviews.map((review, i) => (
+          {allReviews.map((review, i) => (
             <motion.div
               key={review.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
+              transition={{ delay: i * 0.08, duration: 0.5 }}
               className="bg-background border border-border rounded-3xl p-7 flex flex-col gap-4 relative"
               data-testid={`review-card-${review.id}`}
             >
@@ -129,7 +125,7 @@ export default function Feedback() {
               <p className="text-muted-foreground text-sm leading-relaxed italic">{`"${review.comment}"`}</p>
               <div className="mt-auto pt-4 border-t border-border flex items-center justify-between">
                 <p className="text-foreground text-sm font-medium">{review.name}</p>
-                <p className="text-muted-foreground text-xs">{review.date}</p>
+                <p className="text-muted-foreground text-xs">{formatDate(review.createdAt)}</p>
               </div>
             </motion.div>
           ))}
@@ -147,7 +143,7 @@ export default function Feedback() {
 
           {submitted && (
             <div className="mb-6 py-3 px-4 bg-primary/10 border border-primary/30 rounded-xl text-primary text-sm text-center">
-              Thank you for your review!
+              Thank you for your review! It has been saved.
             </div>
           )}
 
@@ -182,10 +178,11 @@ export default function Feedback() {
             </div>
             <button
               type="submit"
-              className="py-3 bg-primary text-primary-foreground rounded-full text-sm uppercase tracking-widest hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              disabled={createFeedback.isPending}
+              className="py-3 bg-primary text-primary-foreground rounded-full text-sm uppercase tracking-widest hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               data-testid="button-submit-feedback"
             >
-              Submit Review
+              {createFeedback.isPending ? "Submitting..." : "Submit Review"}
             </button>
           </form>
         </motion.div>

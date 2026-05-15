@@ -1,16 +1,34 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { useCreateContact } from "@workspace/api-client-react";
 
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const createContact = useCreateContact();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setForm({ name: "", email: "", phone: "", message: "" });
-    setTimeout(() => setSubmitted(false), 4000);
+    setError("");
+
+    try {
+      await createContact.mutateAsync({
+        data: {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim() || null,
+          message: form.message.trim(),
+        },
+      });
+      setSubmitted(true);
+      setForm({ name: "", email: "", phone: "", message: "" });
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch {
+      setError("Something went wrong. Please try again or contact us directly.");
+    }
   };
 
   const contactDetails = [
@@ -19,22 +37,22 @@ export default function Contact() {
       label: "Email",
       value: "kaminiymeshram@gmail.com",
       href: "mailto:kaminiymeshram@gmail.com",
-      testId: "contact-email"
+      testId: "contact-email",
     },
     {
       icon: <Phone className="w-5 h-5 text-primary" />,
       label: "Phone",
       value: "9881666002",
       href: "tel:9881666002",
-      testId: "contact-phone"
+      testId: "contact-phone",
     },
     {
       icon: <MapPin className="w-5 h-5 text-primary" />,
       label: "Address",
       value: "Plot No 3, Vaishali Nagar, Khat Road, Bhandara, MS 441904",
       href: "https://maps.google.com/?q=Vaishali+Nagar,Bhandara,Maharashtra",
-      testId: "contact-address"
-    }
+      testId: "contact-address",
+    },
   ];
 
   return (
@@ -103,11 +121,18 @@ export default function Contact() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="bg-card border border-border rounded-3xl p-8"
           >
-            <h3 className="font-serif text-2xl text-foreground mb-6">Send a Message</h3>
+            <h3 className="font-serif text-2xl text-foreground mb-2">Send a Message</h3>
+            <p className="text-muted-foreground text-sm mb-6">Your message will be saved and we will respond shortly.</p>
 
             {submitted && (
               <div className="mb-6 py-3 px-4 bg-primary/10 border border-primary/30 rounded-xl text-primary text-sm text-center">
-                Your message has been sent. We will be in touch shortly.
+                Your message has been saved. We will be in touch shortly!
+              </div>
+            )}
+
+            {error && (
+              <div className="mb-6 py-3 px-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive text-sm text-center">
+                {error}
               </div>
             )}
 
@@ -142,7 +167,7 @@ export default function Contact() {
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="Your phone number"
+                  placeholder="Your phone number (optional)"
                   className="w-full px-4 py-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   data-testid="input-contact-phone"
                 />
@@ -161,11 +186,12 @@ export default function Contact() {
               </div>
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 py-3 bg-primary text-primary-foreground rounded-full text-sm uppercase tracking-widest hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                disabled={createContact.isPending}
+                className="flex items-center justify-center gap-2 py-3 bg-primary text-primary-foreground rounded-full text-sm uppercase tracking-widest hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 data-testid="button-submit-contact"
               >
                 <Send size={14} />
-                Send Message
+                {createContact.isPending ? "Sending..." : "Send Message"}
               </button>
             </form>
           </motion.div>
