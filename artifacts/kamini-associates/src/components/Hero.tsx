@@ -24,7 +24,7 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative w-full h-[100dvh] overflow-hidden">
-      {/* Always-visible first image — no fade-in on first load */}
+      {/* Static first image — always visible immediately */}
       <img
         src={images[0]}
         alt="Interior Design"
@@ -32,7 +32,7 @@ export default function Hero() {
         style={{ zIndex: 0 }}
       />
 
-      {/* Animated transitions for slide changes */}
+      {/* Animated slide transitions */}
       <AnimatePresence>
         {currentIndex !== 0 && (
           <motion.img
@@ -41,64 +41,69 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.5, ease: "easeInOut" }}
+            transition={{ duration: 1.4, ease: "easeInOut" }}
             className="absolute inset-0 w-full h-full object-cover"
             style={{ zIndex: 1 }}
-            alt="Luxury Interior Design"
+            alt="Interior Design Slide"
           />
         )}
       </AnimatePresence>
 
-      {/* Overlay — balanced so image is clearly visible */}
+      {/* Overlay */}
       <div
         className="absolute inset-0"
         style={{
           zIndex: 2,
-          background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.65) 100%)"
+          background: "linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0.68) 100%)"
         }}
       />
 
-      {/* Content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4" style={{ zIndex: 3 }}>
+      {/* Hero Content — all visible immediately, animate in smoothly */}
+      <div
+        className="absolute inset-0 flex flex-col items-center justify-center text-center px-4"
+        style={{ zIndex: 3 }}
+      >
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="text-xs md:text-sm uppercase tracking-[0.45em] mb-5 font-light"
+          transition={{ delay: 0.1, duration: 0.7 }}
+          className="text-xs md:text-sm uppercase tracking-[0.45em] mb-4 font-light"
           style={{ color: "#c9a84c" }}
         >
           Designing Elegant Living
         </motion.p>
 
         <motion.h1
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.9 }}
+          transition={{ delay: 0.2, duration: 0.75 }}
           className="font-serif text-4xl md:text-6xl lg:text-7xl max-w-4xl font-semibold leading-tight"
-          style={{ color: "#ffffff", textShadow: "0 2px 32px rgba(0,0,0,0.8)" }}
+          style={{ color: "#ffffff", textShadow: "0 2px 30px rgba(0,0,0,0.85)" }}
         >
           Transform Your<br className="hidden md:block" /> Dream Home
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.8 }}
+          transition={{ delay: 0.3, duration: 0.7 }}
           className="mt-5 max-w-xl font-light text-base md:text-lg"
-          style={{ color: "rgba(255,255,255,0.82)" }}
+          style={{ color: "rgba(255,255,255,0.85)" }}
         >
-          Premium interior design solutions crafted for your unique vision. Based in Bhandara, Maharashtra.
+          Premium interior design solutions crafted for your unique vision.
+          <br className="hidden md:block" />
+          Based in Bhandara, Maharashtra.
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.8 }}
+          transition={{ delay: 0.4, duration: 0.7 }}
           className="mt-10 flex flex-col sm:flex-row gap-4 items-center"
         >
           <button
             onClick={() => scrollTo("#gallery")}
-            className="px-9 py-4 text-sm uppercase tracking-widest rounded-full font-medium transition-all hover:brightness-110 hover:scale-105 active:scale-95"
+            className="px-9 py-4 text-sm uppercase tracking-widest rounded-full font-semibold transition-all hover:brightness-110 hover:scale-105 active:scale-95 shadow-lg"
             style={{ background: "#c9a84c", color: "#0f172a" }}
             data-testid="button-explore-portfolio"
           >
@@ -106,8 +111,8 @@ export default function Hero() {
           </button>
           <button
             onClick={() => scrollTo("#contact")}
-            className="px-9 py-4 text-sm uppercase tracking-widest rounded-full font-medium border text-white transition-all hover:bg-white/15 hover:scale-105 active:scale-95"
-            style={{ borderColor: "rgba(255,255,255,0.55)" }}
+            className="px-9 py-4 text-sm uppercase tracking-widest rounded-full font-medium border-2 text-white transition-all hover:bg-white/15 hover:scale-105 active:scale-95"
+            style={{ borderColor: "rgba(255,255,255,0.7)" }}
             data-testid="button-get-quote"
           >
             Get a Quote
@@ -115,12 +120,7 @@ export default function Hero() {
         </motion.div>
 
         {/* Slide indicators */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.0, duration: 0.8 }}
-          className="absolute bottom-24 flex gap-2 items-center"
-        >
+        <div className="absolute bottom-24 flex gap-2 items-center" style={{ zIndex: 4 }}>
           {images.map((_, i) => (
             <button
               key={i}
@@ -130,29 +130,23 @@ export default function Hero() {
               style={{
                 height: "3px",
                 width: i === currentIndex ? "32px" : "8px",
-                background: i === currentIndex ? "#c9a84c" : "rgba(255,255,255,0.4)"
+                background: i === currentIndex ? "#c9a84c" : "rgba(255,255,255,0.45)"
               }}
               data-testid={`slide-indicator-${i}`}
             />
           ))}
-        </motion.div>
+        </div>
 
         {/* Scroll cue */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.8 }}
-          className="absolute bottom-8 flex flex-col items-center gap-1"
-          style={{ color: "rgba(255,255,255,0.45)" }}
-        >
+        <div className="absolute bottom-7 flex flex-col items-center gap-1" style={{ color: "rgba(255,255,255,0.5)" }}>
           <span className="text-xs uppercase tracking-[0.3em]">Scroll</span>
           <motion.div
             animate={{ y: [0, 6, 0] }}
             transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
           >
-            <ChevronDown size={17} />
+            <ChevronDown size={16} />
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
