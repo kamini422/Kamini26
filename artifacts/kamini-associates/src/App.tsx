@@ -14,29 +14,28 @@ import Footer from "@/components/Footer";
 
 const queryClient = new QueryClient();
 
-function MainSite() {
-  return (
-    <div className="bg-background min-h-screen">
-      <Navbar />
-      <Hero />
-      <Gallery />
-      <Plans />
-      <About />
-      <Feedback />
-      <Contact />
-      <Footer />
-    </div>
-  );
-}
-
 function App() {
   const [splashDone, setSplashDone] = useState(false);
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {!splashDone && <SplashScreen onComplete={() => setSplashDone(true)} />}
-        {splashDone && <MainSite />}
+        {/* Always render the main site so images pre-load during splash */}
+        <div className={splashDone ? "block" : "invisible"}>
+          <Navbar />
+          <Hero />
+          <Gallery />
+          <Plans />
+          <About />
+          <Feedback />
+          <Contact />
+          <Footer />
+        </div>
+
+        {!splashDone && (
+          <SplashScreen onComplete={() => setSplashDone(true)} />
+        )}
+
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
