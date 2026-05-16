@@ -19,11 +19,7 @@ const MessageBase = z.object({
     .min(1, "Name is required")
     .max(100, "Name must be 100 characters or less")
     .trim(),
-  email: z
-    .string()
-    .email("Invalid email format")
-    .toLowerCase()
-    .trim(),
+  email: z.string().email("Invalid email format").toLowerCase().trim(),
   message: z
     .string()
     .min(1, "Message is required")
