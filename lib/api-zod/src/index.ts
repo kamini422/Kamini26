@@ -1,2 +1,1 @@
-//Zod schemas for API validation
-export {} ;
+import {z} from "zod" // health check   export const HeathCheckResponse = z.object({ status: z.string(), }); eexport type HealthCheckResponse = z.infer<typeof HealthCheckResponse>; // feedback   export const CreateFeedbackBody = z.object ({ name: z.string().min(1), email: z.string().email(), message: z.string().min(1),}); export type CreateFeedbackBody = z.infer<typeof CreateFeedbackBody>; //contact    export const CreateContactBody = z.object({ name: z.string().min(1), email: z.string().email(), message: z.string().min(1), });  export type CreateContactBody = z.infer<typeof CreateContactBody>; 
