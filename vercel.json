@@ -2,14 +2,29 @@
   "version": 2,
   "builds": [
     {
-      "src": "artifacts/api-server/src/index.ts",
-      "use": "@vercel/node"
+      "src": "src/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 60
+      }
     }
   ],
   "routes": [
     {
+      "src": "/api/(.*)",
+      "dest": "src/index.ts",
+      "methods": ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+    },
+    {
       "src": "/(.*)",
-      "dest": "artifacts/api-server/src/index.ts"
+      "dest": "src/index.ts",
+      "headers": {
+        "cache-control": "public, max-age=3600, s-maxage=3600"
+      }
     }
-  ]
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  },
+  "regions": ["iad1"]
 }
