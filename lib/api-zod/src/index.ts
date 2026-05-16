@@ -1,16 +1,23 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-// Define your API schemas here
-export const userSchema = z.object({
-  id: z.string().uuid(),
+// Health check
+export const HealthCheckResponse = z.object({
+  status: z.string(),
+});
+export type HealthCheckResponse = z.infer<typeof HealthCheckResponse>;
+
+// Feedback
+export const CreateFeedbackBody = z.object({
   name: z.string().min(1),
   email: z.string().email(),
+  message: z.string().min(1),
 });
+export type CreateFeedbackBody = z.infer<typeof CreateFeedbackBody>;
 
-export const createUserSchema = userSchema.omit({ id: true });
-
-// Export types for type safety
-export type User = z.infer<typeof userSchema>;
-export type CreateUser = z.infer<typeof createUserSchema>;
-
-// Add more schemas as needed for your API endpoints
+// Contact
+export const CreateContactBody = z.object({
+  name: z.string().min(1),
+  email: z.string().email(),
+  message: z.string().min(1),
+});
+export type CreateContactBody = z.infer<typeof CreateContactBody>;
